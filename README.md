@@ -40,7 +40,7 @@ entry/src/main/ets/
 ├── service/Storage.ets             # SnapshotStorage 接口 + Preferences 实现 + 内存实现
 ├── store/CaseStore.ets             # 状态仓库：串起逻辑层与存储层，每个操作立即落盘
 └── pages/Index.ets                 # 单页面 + 视图状态机（首页/探索/事件/线索本/指认/结局）
-entry/src/test/LocalUnit.test.ets   # 15 条本地单元测试（含 Mock 存储）
+entry/src/test/LocalUnit.test.ets   # 16 条本地单元测试（含 Mock 存储）
 ```
 
 ## 4. 运行方法
@@ -63,10 +63,10 @@ hvigorw assembleHap --no-daemon
 hvigorw --mode module -p module=entry@default -p product=default test --no-daemon
 ```
 
-最近一次执行结果：`Tests run: 15, Failure: 0, Error: 0, Pass: 15, Ignore: 0`
+最近一次执行结果：`Tests run: 16, Failure: 0, Error: 0, Pass: 16, Ignore: 0`
 （原始输出见 `entry/.test/default/intermediates/test/coverage_data/test_result.txt`）
 
-覆盖范围：正常路径 7 条、边界 2 条、异常 5 条、Mock 存储 1 条，覆盖双条件解锁、行动点边界、
+覆盖范围：正常路径 8 条、边界 2 条、异常 5 条、Mock 存储 1 条，覆盖双条件解锁、行动点边界、
 一次性事件重复触发、场景锁、序列化往返、损坏存档回退与三种结局分支。
 
 ## 6. 作者

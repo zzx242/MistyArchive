@@ -13,7 +13,7 @@ from docx.oxml.ns import qn
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 FORBIDDEN = ["【填写提示】", "{FIG:", "{CODE}", "None", "nan", "六个视图", "12 条", "5 条线索"]
-REQUIRED = ["推理验证", "15 条", "6 条线索", "案件状态迁移图", "Tests run: 15"]
+REQUIRED = ["推理验证", "16 条", "6 条线索", "案件状态迁移图", "Tests run: 16"]
 
 
 def iter_block_items(doc):
@@ -70,7 +70,7 @@ def main():
     # 3. 表格
     check("表格数量 = 10（模板自带评分表 + 数据表）", len(doc.tables) == 10, "实际 %d" % len(doc.tables))
     t_test = doc.tables[9]
-    check("表 5.1 含 15 条用例", len(t_test.rows) == 16, "行数 %d" % len(t_test.rows))
+    check("表 5.1 含 16 条用例", len(t_test.rows) == 17, "行数 %d" % len(t_test.rows))
     t_git = doc.tables[8]
     git_text = "\n".join(c.text for r in t_git.rows for c in r.cells)
     check("表 4.1 有提交记录", len(t_git.rows) >= 6, "行数 %d" % len(t_git.rows))

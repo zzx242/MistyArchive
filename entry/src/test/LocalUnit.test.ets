@@ -256,5 +256,26 @@ export default function localUnitTest() {
       expect(s.hasFlag('flag_warned')).assertTrue();
       expect(s.hasFlag('flag_labkey')).assertTrue();
     });
+
+    // 16. 正常：按交付说明里的通关路线走，8 点行动力拿到两条关键线索并走到结局 A
+    it('normal_walkthroughEndingA', 0, () => {
+      let s = new CaseSnapshot();
+      s = applyAction(s, 'ev_roster', 'read');
+      s = applyAction(s, 'ev_earphone', 'pick');
+      s = applyAction(s, 'ev_zhou', 'push');
+      s = applyAction(s, 'ev_shelf', 'check');
+      s = switchScene(s, 'lab');
+      s = applyAction(s, 'ev_accesslog', 'dump');
+      s = applyAction(s, 'ev_cctv', 'export');
+      expect(s.hasClue('cl_record')).assertTrue();
+      s = switchScene(s, 'tower');
+      s = applyAction(s, 'ev_duty', 'copy');
+      expect(s.hasClue('cl_access')).assertTrue();
+      expect(s.ap).assertEqual(2);
+      expect(isDeductionProven(s, 'd_tower')).assertTrue();
+      expect(isDeductionProven(s, 'd_two')).assertTrue();
+      const end = submitJudgement(s, 'su_zhou');
+      expect(end.endingId).assertEqual('ed_true');
+    });
   });
 }
