@@ -41,11 +41,15 @@ $summary = (Get-Content $result -Encoding UTF8 | Select-Object -Last 1).Trim()
 Write-Host "   $summary" -ForegroundColor Green
 if ($summary -notmatch 'Failure: 0' -or $summary -notmatch 'Error: 0') { throw "tests failed: $summary" }
 
-Write-Host '== 3/3 regenerate report ==' -ForegroundColor Cyan
+Write-Host '== 3/4 regenerate report ==' -ForegroundColor Cyan
 & $python 'docs\tools\build_report.py'
 if ($LASTEXITCODE -ne 0) { throw 'report generation failed' }
 & $python 'docs\tools\verify_hap.py'
 if ($LASTEXITCODE -ne 0) { throw 'hap verification failed' }
 
+Write-Host '== 4/4 report self-check ==' -ForegroundColor Cyan
+& $python 'docs\tools\check_docx.py'
+if ($LASTEXITCODE -ne 0) { throw 'report self-check failed' }
+
 Write-Host ''
-Write-Host 'ALL GREEN: build ok, tests ok, report regenerated.' -ForegroundColor Green
+Write-Host 'ALL GREEN: build ok, tests ok, report regenerated and verified.' -ForegroundColor Green
