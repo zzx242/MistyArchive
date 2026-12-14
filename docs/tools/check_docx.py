@@ -82,6 +82,23 @@ def main():
             env = row.cells[1].text
     check("表 1.1 填了开发环境", "API 26" in env, env[:40])
 
+    # 3.5 图题必须紧跟在图片后面（图 2.1 / 3.1 / 3.2 三张设计图）
+    body = list(doc.element.body.iterchildren())
+    drawing_before = {}
+    for i, el in enumerate(body):
+        if el.tag == qn("w:p") and el.find(".//" + qn("w:drawing")) is not None:
+            if i + 1 < len(body):
+                drawing_before[i + 1] = True
+    bad_caps = []
+    for i, el in enumerate(body):
+        if el.tag != qn("w:p"):
+            continue
+        text = "".join(n.text or "" for n in el.iter(qn("w:t")))
+        if text.strip().startswith(("图2.1", "图3.1", "图3.2")):
+            if not drawing_before.get(i):
+                bad_caps.append(text.strip()[:20])
+    check("三张设计图的图题紧随图片", len(bad_caps) == 0, "异常：" + "、".join(bad_caps) if bad_caps else "")
+
     # 4. 遗留占位 / 过时数字
     for bad in FORBIDDEN:
         check("不含 %r" % bad, bad not in full_text)

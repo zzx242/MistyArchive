@@ -91,6 +91,7 @@ def add_picture_after(anchor, path, width_cm=15.5):
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.keep_with_next = True
     run = p.add_run()
     run.add_picture(path, width=Cm(width_cm))
     return p
@@ -416,7 +417,8 @@ for block in DATA_DESIGN:
 state_png = os.path.join(FIG, "state.png")
 if os.path.exists(state_png):
     last_par = Paragraph(last_el, doc.tables[6]._parent)
-    cap = insert_paragraph_after(last_par, "")
+    img3 = add_picture_after(last_par, state_png, 14.5)
+    cap = insert_paragraph_after(img3, "")
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     try:
         cap.style = doc.styles["图表标题五号"]
@@ -424,7 +426,6 @@ if os.path.exists(state_png):
         pass
     run = cap.add_run("图 3.2  案件状态迁移图")
     set_run_font(run, BODY_FONT, 10.5)
-    add_picture_after(cap, state_png, 14.5)
 
 # Git 说明替换掉模板里那句占位说明
 for p in doc.paragraphs:
@@ -511,6 +512,16 @@ try:
 except Exception as exc:
     hap_out = ["（校验失败：%s）" % exc]
 add_code_block(doc.paragraphs[-1], [l for l in hap_out if l.strip()])
+
+# 把模板里的图题挪到图片正下方（中文报告习惯：图题在下）
+for key, prefix in (("arch", "图2.1"), ("flow", "图3.1")):
+    img_par = anchor_map.get(key)
+    if img_par is None:
+        continue
+    for p in doc.paragraphs:
+        if p.text.strip().startswith(prefix) and p._p is not img_par._p:
+            img_par._p.addnext(p._p)
+            break
 
 for p in doc.paragraphs:
     if "`" in p.text:
