@@ -533,5 +533,10 @@ if settings.find(qn("w:updateFields")) is None:
     uf.set(qn("w:val"), "true")
     settings.append(uf)
 
+# 让目录域在打开时被视为“脏”，自动更新页码
+for fld in doc.element.body.iter(qn("w:fldChar")):
+    if fld.get(qn("w:fldCharType")) == "begin":
+        fld.set(qn("w:dirty"), "true")
+
 doc.save(OUT)
 print("saved", OUT, os.path.getsize(OUT) // 1024, "KB")
