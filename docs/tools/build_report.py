@@ -409,6 +409,20 @@ for block in DATA_DESIGN:
     pf.first_line_indent = Pt(24)
     last_el = new_p
 
+# 图 3.2 案件状态迁移图（贴在数据设计两段之后）
+state_png = os.path.join(FIG, "state.png")
+if os.path.exists(state_png):
+    last_par = Paragraph(last_el, doc.tables[6]._parent)
+    cap = insert_paragraph_after(last_par, "")
+    cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    try:
+        cap.style = doc.styles["图表标题五号"]
+    except Exception:
+        pass
+    run = cap.add_run("图 3.2  案件状态迁移图")
+    set_run_font(run, BODY_FONT, 10.5)
+    add_picture_after(cap, state_png, 14.5)
+
 # Git 说明替换掉模板里那句占位说明
 for p in doc.paragraphs:
     if p.text.strip().startswith("个人贡献以"):
