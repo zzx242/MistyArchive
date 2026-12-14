@@ -63,7 +63,9 @@ def main():
 
     # 2. 图表
     figures = len(doc.inline_shapes)
-    check("内嵌图 ≥3（架构图 + 流程图 + 状态图）", figures >= 3, "实际 %d" % figures)
+    shots_exist = all(os.path.exists(os.path.join(ROOT, "docs", "figures", f)) for f in ("run1.png", "run2.png"))
+    expect_figs = 5 if shots_exist else 3
+    check("内嵌图 ≥%d" % expect_figs, figures >= expect_figs, "实际 %d" % figures)
     captions = [p for p in paragraphs if p.strip().startswith("图")]
     check("图题存在", len(captions) >= 3, "图题 %d 个" % len(captions))
 
@@ -103,7 +105,8 @@ def main():
     for bad in FORBIDDEN:
         check("不含 %r" % bad, bad not in full_text)
     placeholders = full_text.count("【运行截图占位")
-    check("运行截图占位 = 2（图 6.1 / 6.2）", placeholders == 2, "实际 %d" % placeholders)
+    check("运行截图已嵌入（占位为 0）" if shots_exist else "运行截图占位 = 2",
+          (placeholders == 0) if shots_exist else (placeholders == 2), "实际 %d" % placeholders)
 
     # 5. 必须出现的新内容
     for good in REQUIRED:

@@ -29,6 +29,7 @@
 | hvigor / ohpm | 6.26.22 / 26.0.1.220 |
 | Node.js（IDE 自带） | v24.14.1 |
 | 测试框架 | @ohos/hypium 1.0.30、@ohos/hamock 1.0.0 |
+| compatible/target SDK | 5.0.0(12)（为了在 HarmonyOS 5.0.1 / API 17 的模拟器上安装运行；编译仍用 API 26） |
 
 ## 3. 目录结构
 

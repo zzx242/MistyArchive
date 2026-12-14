@@ -175,11 +175,11 @@ struct Index {
       Column() {
         Text('玩法').fontSize(14).fontColor(COLOR_ACCENT).width('100%')
         Text('· 每个行动消耗 1—2 点行动力，用光后只能进入最终指认')
-          .fontSize(13).fontColor(COLOR_MUTED).lineHeight(22)
+          .fontSize(13).fontColor(COLOR_MUTED).lineHeight(22).width('100%').textAlign(TextAlign.Start)
         Text('· 两条关键线索各有 2 个前置条件，缺一不可')
-          .fontSize(13).fontColor(COLOR_MUTED).lineHeight(22)
+          .fontSize(13).fontColor(COLOR_MUTED).lineHeight(22).width('100%').textAlign(TextAlign.Start)
         Text('· 进度会自动保存，退出应用再进来可以接着推理')
-          .fontSize(13).fontColor(COLOR_MUTED).lineHeight(22)
+          .fontSize(13).fontColor(COLOR_MUTED).lineHeight(22).width('100%').textAlign(TextAlign.Start)
       }
       .width('100%')
       .padding(16)
@@ -504,47 +504,62 @@ struct Index {
   Footer() {
     if (this.view !== 'ending') {
       Row() {
-        Button('线索本')
+        Button('探索')
           .layoutWeight(1)
-          .height(42)
+          .height(40)
+          .padding(0)
           .backgroundColor(COLOR_CARD_ALT)
           .fontColor(COLOR_TEXT)
-          .fontSize(14)
+          .fontSize(13)
+          .onClick(() => {
+            this.view = 'explore';
+          })
+        Button('线索本')
+          .layoutWeight(1)
+          .height(40)
+          .padding(0)
+          .backgroundColor(COLOR_CARD_ALT)
+          .fontColor(COLOR_TEXT)
+          .fontSize(13)
+          .margin({ left: 6 })
           .onClick(() => {
             this.view = 'clues';
           })
-        Button('推理验证')
+        Button('推理')
           .layoutWeight(1)
-          .height(42)
+          .height(40)
+          .padding(0)
           .backgroundColor(COLOR_CARD_ALT)
           .fontColor(COLOR_TEXT)
-          .fontSize(14)
-          .margin({ left: 10 })
+          .fontSize(13)
+          .margin({ left: 6 })
           .onClick(() => {
             this.view = 'deduce';
           })
         Button('指认')
           .layoutWeight(1)
-          .height(42)
+          .height(40)
+          .padding(0)
           .backgroundColor(COLOR_CARD_ALT)
           .fontColor(COLOR_TEXT)
-          .fontSize(14)
-          .margin({ left: 10 })
+          .fontSize(13)
+          .margin({ left: 6 })
           .onClick(() => {
             this.view = 'final';
           })
         Button('重开')
-          .width(56)
-          .height(42)
+          .width(50)
+          .height(40)
+          .padding(0)
           .backgroundColor(Color.Transparent)
           .fontColor(COLOR_MUTED)
-          .fontSize(14)
-          .margin({ left: 6 })
+          .fontSize(13)
+          .margin({ left: 4 })
           .onClick(() => {
             this.onReset();
           })
       }
-      .padding({ left: 20, right: 20, top: 8, bottom: 16 })
+      .padding({ left: 16, right: 16, top: 8, bottom: 12 })
     }
   }
 
@@ -622,6 +637,7 @@ struct Index {
       }
       .layoutWeight(1)
       .scrollBar(BarState.Off)
+      .align(Alignment.TopStart)
       this.Footer()
     }
     .width('100%')
