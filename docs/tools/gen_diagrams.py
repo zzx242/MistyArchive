@@ -54,10 +54,10 @@ def architecture():
     # 表现层
     rounded(d, (60, 160, W - 60, 330), fill=(250, 246, 238), outline=(214, 178, 110))
     d.text((86, 178), "表现层  pages/Index.ets（ArkUI 声明式 UI）", font=f(24, True), fill=(150, 100, 20))
-    views = ["首页简报", "场景探索", "事件详情", "线索本", "最终指认", "结局展示"]
-    bw = 230
+    views = ["首页简报", "场景探索", "事件详情", "线索本", "推理验证", "最终指认", "结局展示"]
+    bw = 196
     for i, v in enumerate(views):
-        x = 90 + i * (bw + 20)
+        x = 90 + i * (bw + 14)
         rounded(d, (x, 230, x + bw, 300), r=10, fill=(255, 255, 255), outline=(214, 178, 110))
         center_text(d, (x, 230, x + bw, 300), v, f(22))
 
@@ -85,7 +85,7 @@ def architecture():
     rounded(d, (1060, 540, W - 60, 740), fill=(246, 240, 246), outline=(180, 140, 180))
     d.text((1086, 558), "数据层  model/CaseData.ets", font=f(24, True), fill=(110, 60, 110))
     center_text(d, (1090, 600, W - 90, 730),
-                "3 个场景（SceneDef）\n12 个事件点（EventDef）\n5 条线索（ClueDef，2 条双条件）\n3 种结局（EndingDef）\n3 名嫌疑人（SuspectDef）", f(20), MUTED)
+                "3 个场景（SceneDef）\n12 个事件点（EventDef）\n6 条线索（ClueDef，3 条双条件）\n3 种结局（EndingDef）\n3 名嫌疑人（SuspectDef）", f(20), MUTED)
 
     # 箭头
     arrow(d, (440, 330), (440, 368), "读取 / 操作", f(18))
