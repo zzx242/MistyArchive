@@ -7,6 +7,8 @@ import {
   ActionDef,
   CLUES,
   ClueDef,
+  DEDUCTIONS,
+  DeductionDef,
   EventDef,
   SCENES,
   SUSPECTS,
@@ -22,6 +24,8 @@ import {
   evidenceProgress,
   hasFullEvidence,
   isOutOfAp,
+  missingCluesFor,
+  provenDeductionCount,
   visibleEvents
 } from '../logic/Engine';
 import { CaseStore } from '../store/CaseStore';
@@ -325,7 +329,7 @@ struct Index {
   @Builder
   CluesView() {
     Column() {
-      Text(`线索本 · ${this.snap.clues.length}/5`)
+      Text(`线索本 · ${this.snap.clues.length}/${CLUES.length}`)
         .fontSize(18)
         .fontWeight(FontWeight.Medium)
         .fontColor(COLOR_TEXT)
@@ -426,7 +430,7 @@ struct Index {
         .fontColor(COLOR_TEXT)
         .lineHeight(26)
         .margin({ top: 16 })
-      Text(`本局线索 ${this.snap.clues.length}/5 · 剩余行动点 ${this.snap.ap}`)
+      Text(`本局线索 ${this.snap.clues.length}/${CLUES.length} · 剩余行动点 ${this.snap.ap}`)
         .fontSize(12)
         .fontColor(COLOR_MUTED)
         .margin({ top: 18 })
@@ -445,6 +449,58 @@ struct Index {
   }
 
   @Builder
+  DeduceView() {
+    Column() {
+      Text(`推理验证 · ${provenDeductionCount(this.snap)}/${DEDUCTIONS.length} 条成立`)
+        .fontSize(18)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(COLOR_TEXT)
+        .width('100%')
+        .margin({ bottom: 6 })
+      Text('每条命题都绑定若干线索，线索没集齐时命题不成立，指认时也不会被采信。')
+        .fontSize(12)
+        .fontColor(COLOR_MUTED)
+        .lineHeight(20)
+        .margin({ bottom: 14 })
+      ForEach(DEDUCTIONS, (item: DeductionDef) => {
+        Column() {
+          Row() {
+            Text(item.title)
+              .fontSize(15)
+              .fontColor(COLOR_TEXT)
+              .layoutWeight(1)
+            Text(missingCluesFor(this.snap, item.id).length === 0 ? '成立' : '证据不足')
+              .fontSize(12)
+              .fontColor(missingCluesFor(this.snap, item.id).length === 0 ? COLOR_ACCENT : COLOR_DANGER)
+          }
+          .width('100%')
+          Text(item.detail)
+            .fontSize(12)
+            .fontColor(COLOR_MUTED)
+            .lineHeight(20)
+            .margin({ top: 6 })
+          if (missingCluesFor(this.snap, item.id).length > 0) {
+            Text(`还缺：${this.missingTitles(item.reqClues)}`)
+              .fontSize(12)
+              .fontColor('#C9A227')
+              .margin({ top: 6 })
+          }
+        }
+        .width('100%')
+        .padding(14)
+        .backgroundColor(COLOR_CARD)
+        .borderRadius(12)
+        .margin({ bottom: 10 })
+      }, (item: DeductionDef) => item.id)
+      Text('提示：第一条与第二条都成立时，指认才可能走到结局 A。')
+        .fontSize(12)
+        .fontColor(COLOR_MUTED)
+        .margin({ top: 6 })
+    }
+    .padding({ left: 20, right: 20 })
+  }
+
+  @Builder
   Footer() {
     if (this.view !== 'ending') {
       Row() {
@@ -457,7 +513,17 @@ struct Index {
           .onClick(() => {
             this.view = 'clues';
           })
-        Button('最终指认')
+        Button('推理验证')
+          .layoutWeight(1)
+          .height(42)
+          .backgroundColor(COLOR_CARD_ALT)
+          .fontColor(COLOR_TEXT)
+          .fontSize(14)
+          .margin({ left: 10 })
+          .onClick(() => {
+            this.view = 'deduce';
+          })
+        Button('指认')
           .layoutWeight(1)
           .height(42)
           .backgroundColor(COLOR_CARD_ALT)
@@ -468,7 +534,7 @@ struct Index {
             this.view = 'final';
           })
         Button('重开')
-          .width(72)
+          .width(56)
           .height(42)
           .backgroundColor(Color.Transparent)
           .fontColor(COLOR_MUTED)
@@ -508,6 +574,17 @@ struct Index {
     return CLUES;
   }
 
+  private missingTitles(clueIds: string[]): string {
+    const names: string[] = [];
+    for (let i = 0; i < clueIds.length; i++) {
+      const found = CLUES.find((c: ClueDef) => c.id === clueIds[i]);
+      if (found !== undefined) {
+        names.push(found.title);
+      }
+    }
+    return names.join('、');
+  }
+
   private endingTitle(): string {
     const ending = findEnding(this.snap.endingId);
     return ending === undefined ? '案件结束' : ending.title;
@@ -532,6 +609,8 @@ struct Index {
             this.EventView()
           } else if (this.view === 'clues') {
             this.CluesView()
+          } else if (this.view === 'deduce') {
+            this.DeduceView()
           } else if (this.view === 'final') {
             this.FinalView()
           } else {

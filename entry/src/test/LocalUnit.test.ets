@@ -8,8 +8,11 @@ import {
   evaluateClues,
   evidenceProgress,
   hasFullEvidence,
+  isDeductionProven,
   isEventVisible,
   isSceneAvailable,
+  missingCluesFor,
+  provenDeductionCount,
   resolveEnding,
   serializeSnapshot,
   submitJudgement,
@@ -141,7 +144,7 @@ export default function localUnitTest() {
       expect(silent).assertEqual('ed_silent');
       snap.clues = ['cl_access', 'cl_record'];
       expect(hasFullEvidence(snap)).assertTrue();
-      expect(evidenceProgress(snap)).assertEqual(40);
+      expect(evidenceProgress(snap)).assertEqual(33);
       expect(resolveEnding(snap, 'su_zhou')).assertEqual('ed_true');
     });
 
@@ -215,6 +218,28 @@ export default function localUnitTest() {
       const end = submitJudgement(s, 'su_zhou');
       expect(end.endingId).assertEqual('ed_true');
       expect(end.isFinished()).assertTrue();
+    });
+
+    // 13. 正常：推理命题的线索齐了才成立
+    it('normal_deductionProven', 0, () => {
+      snap.clues = ['cl_record'];
+      expect(isDeductionProven(snap, 'd_two')).assertTrue();
+      expect(missingCluesFor(snap, 'd_two').length).assertEqual(0);
+      expect(provenDeductionCount(snap)).assertEqual(1);
+    });
+
+    // 14. 异常：双线索命题只满足一条 / 命题 id 不存在
+    it('exception_deductionMissing', 0, () => {
+      snap.clues = ['cl_ticket'];
+      expect(isDeductionProven(snap, 'd_locker')).assertFalse();
+      expect(missingCluesFor(snap, 'd_locker')[0]).assertEqual('cl_note');
+      let code = '';
+      try {
+        missingCluesFor(snap, 'd_unknown');
+      } catch (e) {
+        code = (e as CaseError).code;
+      }
+      expect(code).assertEqual('DEDUCTION_NOT_FOUND');
     });
   });
 }

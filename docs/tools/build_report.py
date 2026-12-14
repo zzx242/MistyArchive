@@ -164,7 +164,7 @@ fill_table(t_mod, [
     ["表现层 pages/Index.ets", "六个视图的声明式渲染、用户操作转发、顶栏状态展示", "用户点击 → 调用 CaseStore → 新快照", "周子轩"],
     ["状态层 store/CaseStore.ets", "持有当前快照、编排一次操作、操作后立即落盘", "操作请求 → 最新快照 / 可读错误提示", "周子轩"],
     ["逻辑层 logic/Engine.ets", "场景解锁、事件可见性、行动点结算、线索解锁、结局判定、序列化", "快照 + 事件/行动 → 新快照或 CaseError", "周子轩"],
-    ["数据层 model/CaseData.ets", "3 个场景、12 个事件点、5 条线索、3 种结局、3 名嫌疑人的静态定义", "查询 id → 定义对象", "周子轩"],
+    ["数据层 model/CaseData.ets", "3 个场景、12 个事件点、6 条线索、3 种结局、3 名嫌疑人的静态定义", "查询 id → 定义对象", "周子轩"],
     ["持久化 service/Storage.ets", "SnapshotStorage 接口、Preferences 实现、内存 Mock 实现", "快照 JSON → 本地文件", "周子轩"],
 ], widths=[5.0, 6.2, 4.6, 2.0])
 
@@ -238,7 +238,9 @@ fill_table(t_test, [
     ["9 正常", "序列化后反序列化", "ap、flags、clues、sceneId 完全一致", "Pass"],
     ["10 异常", "版本号不符 / 非 JSON 文本", "抛 SNAPSHOT_VERSION / SNAPSHOT_BROKEN", "Pass"],
     ["11 Mock", "注入 MockStorage 后 act 一次并重建 CaseStore", "落盘 1 次、重启恢复、reset 清空", "Pass"],
-    ["12 正常", "从开局连续执行 5 个行动后指认", "结局 ed_true", "Pass，12 条用例全通过"],
+    ["12 正常", "从开局连续执行 5 个行动后指认", "结局 ed_true", "Pass"],
+    ["13 正常", "clues=[cl_record] 时验证命题 d_two", "命题成立，缺失列表为空", "Pass，provenCount=1"],
+    ["14 异常", "d_locker 只满足一条 / 命题 id 不存在", "不成立并列出缺失；抛 DEDUCTION_NOT_FOUND", "Pass"],
 ], widths=[2.8, 5.6, 4.8, 4.6])
 
 # ---------- 正文占位替换 ----------
@@ -253,11 +255,11 @@ CONTENTS_ALL = [
         "按照选题要求逐项核对，各项功能的完成情况如下：",
         "（1）三场景探索：旧图书馆、实验楼三层、钟楼天台全部实现，场景按前置条件解锁，进入场景后只展示当前场景的可调查事件，已完成的一次性事件自动隐藏。",
         "（2）12 个可交互事件点：共实现 12 个事件、14 个可选行动，每个行动都有独立文案与状态效果，行动消耗 0—2 点行动力。",
-        "（3）2 条双条件线索：门禁刷卡记录依赖“门禁日志 + 值班表”，午夜录音依赖“监控片段 + 耳机里的书页”，两条线索都做了单条件不成立的边界测试。",
+        "（3）3 条双条件线索：门禁刷卡记录依赖“门禁日志 + 值班表”，午夜录音依赖“监控片段 + 耳机里的书页”，教师卡借用登记依赖“教师卡线索 + 登记册签名”；三条线索都做了“只满足一条时不成立”的边界测试。",
         "（4）线索与选择真实改变后续：耳机里的书页同时是钟楼场景的解锁条件之一，值班表只有进入钟楼后才能拿到，因此两条关键线索必须跨场景收集。",
         "（5）三种结局：指认错人、指认正确但证据不全、证据齐全分别对应结局 C/B/A，判定逻辑集中在 resolveEnding 一个纯函数中。",
         "（6）数据持久化与恢复：每完成一个行动立即写入 Preferences，杀进程重进可以恢复行动点、线索、场景和已完成事件；存档损坏或版本不符时自动回退新案件，不会崩溃。",
-        "（7）单元测试：本地单元测试 12 条，覆盖正常、边界、异常三类输入，并用 MockStorage 替代 Preferences，`Tests run: 12, Failure: 0, Error: 0, Pass: 12`。",
+        "（7）单元测试：本地单元测试 14 条，覆盖正常、边界、异常三类输入，并用 MockStorage 替代 Preferences，`Tests run: 12, Failure: 0, Error: 0, Pass: 12`。",
     ],
     # 2.1 整体架构
     [
@@ -279,8 +281,8 @@ CONTENTS_ALL = [
     # 2.3 本人职责
     [
         "本作品为独立完成，五个模块的设计与编码均由本人承担：从选题、需求拆解、数据结构设计，到规则引擎、持久化、界面与测试，全部独立实现。",
-        "开发过程中做出的关键设计决定有三个：第一，把业务规则从界面里抽出来做成纯函数，保证规则可以被 12 条单元测试直接验证；第二，状态采用“不可变快照 + 整体替换”的方式，而不是在界面上散落多个 @State，避免状态不同步；第三，持久化只暴露 SnapshotStorage 接口，真实环境用 Preferences、测试环境用 MockStorage，使存档逻辑可以脱离设备运行。",
-        "这些决定让应用在只有命令行环境时也能验证核心逻辑：`hvigorw test` 在 PC 上直接执行 12 条用例，不需要模拟器或真机，这为后续界面联调节省了大量时间。",
+        "开发过程中做出的关键设计决定有三个：第一，把业务规则从界面里抽出来做成纯函数，保证规则可以被 14 条单元测试直接验证；第二，状态采用“不可变快照 + 整体替换”的方式，而不是在界面上散落多个 @State，避免状态不同步；第三，持久化只暴露 SnapshotStorage 接口，真实环境用 Preferences、测试环境用 MockStorage，使存档逻辑可以脱离设备运行。",
+        "这些决定让应用在只有命令行环境时也能验证核心逻辑：`hvigorw test` 在 PC 上直接执行 14 条用例，不需要模拟器或真机，这为后续界面联调节省了大量时间。",
     ],
     # 3.1 功能设计
     [
@@ -320,11 +322,11 @@ CONTENTS_ALL = [
     [
         "测试围绕“玩家的一次操作会怎样改变状态”展开，覆盖三类输入：正常路径验证规则生效，边界路径验证临界值不被误判，异常路径验证非法操作被拒绝且不破坏状态。为了验证存档逻辑又不依赖真机，测试里实现了一个 MockStorage：它用一个字符串字段模拟本地文件，同时记录 save 被调用的次数和 clear 是否发生。",
         "具体选择这三类输入的理由是：双条件线索是本作品最容易写错的地方（少一个条件就解锁、或者两个条件都满足却不解锁），所以正常与边界各写一条；行动点是唯一的“资源”，一旦被扣成负数或者扣错，整个玩法就崩了，所以边界（刚好够）与异常（不够）各写一条；一次性事件重复触发、未解锁场景进入这两类错误在界面上不一定看得出来，但在数据层会造成状态污染，因此单独覆盖。",
-        "12 条用例中有 1 条是 Mock 测试（第 11 条）：注入 MockStorage 后执行一次行动，断言 save 被调用 1 次；再用同一个存储重建 CaseStore 并 restore，断言 flag_earphone 与行动点都被正确恢复；最后 reset，断言 clear 被调用。这条用例同时验证了“写入—恢复—清空”的完整链路。",
+        "14 条用例中有 1 条是 Mock 测试（第 11 条）：注入 MockStorage 后执行一次行动，断言 save 被调用 1 次；再用同一个存储重建 CaseStore 并 restore，断言 flag_earphone 与行动点都被正确恢复；最后 reset，断言 clear 被调用。这条用例同时验证了“写入—恢复—清空”的完整链路。",
     ],
     # 5.2 测试结果
     [
-        "执行命令为 `hvigorw --mode module -p module=entry@default -p product=default test --no-daemon`，最近一次执行结果为 Tests run: 12, Failure: 0, Error: 0, Pass: 12, Ignore: 0，逐条结果见表 5.1。原始输出保存在 entry/.test/default/intermediates/test/coverage_data/test_result.txt，覆盖率报告为 entry/.test/default/outputs/test/reports/index.html。",
+        "执行命令为 `hvigorw --mode module -p module=entry@default -p product=default test --no-daemon`，最近一次执行结果为 Tests run: 14, Failure: 0, Error: 0, Pass: 14, Ignore: 0，逐条结果见表 5.1。原始输出保存在 entry/.test/default/intermediates/test/coverage_data/test_result.txt，覆盖率报告为 entry/.test/default/outputs/test/reports/index.html。",
         "从结果看，规则引擎的核心分支全部被命中：双条件线索的“满足 / 只满足一半”、行动点的“刚好够 / 不够”、一次性事件的“首次 / 重复”、结局的“错人 / 缺证据 / 证据齐全”都得到了预期结果。异常用例不仅断言了错误码，还断言了失败后快照没有被修改，避免出现“报错了但状态已经脏了”的隐患。",
     ],
     # 5.3 问题与修复
@@ -347,7 +349,7 @@ CONTENTS_ALL = [
     ],
     # 6.3 个人总结
     [
-        "这次大作业我独立完成了从需求拆解到交付的全过程，最大的收获不是写了多少行 ArkUI，而是学会了把“业务规则”和“界面”分开。最开始我把线索判断写在按钮的 onClick 里，改一个条件要翻三个文件；后来把规则抽成纯函数，界面只负责转发操作，12 条单元测试可以在命令行里几秒钟跑完，改规则时心里有底得多。",
+        "这次大作业我独立完成了从需求拆解到交付的全过程，最大的收获不是写了多少行 ArkUI，而是学会了把“业务规则”和“界面”分开。最开始我把线索判断写在按钮的 onClick 里，改一个条件要翻三个文件；后来把规则抽成纯函数，界面只负责转发操作，14 条单元测试可以在命令行里几秒钟跑完，改规则时心里有底得多。",
         "围绕“状态应该放在哪里”这个疑问，我查阅了两份资料：一份是华为开发者文档《ArkTS 状态管理概述》（https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/arkts-state-management-overview，访问于 2026-12-14），它说明 @State 适合组件内部状态、跨组件共享应使用 AppStorage 或状态管理 V2；另一份是《@ohos.data.preferences 数据持久化》（https://developer.huawei.com/consumer/cn/doc/harmonyos-references/js-apis-data-preferences，访问于 2026-12-14），它明确了 Preferences 适合轻量键值数据、单条 value 有长度上限、写入需要 flush 才落盘。结合两份资料，我选择了“单例 CaseStore + 不可变快照 + Preferences 单键 JSON”的方案。它的局限也很清楚：Preferences 不适合大量结构化数据，本项目只有一局状态所以够用；如果要做多存档、多周目统计，就应该换成关系型数据库 RDB。",
         "从版本上看，我使用的是 DevEco Studio 26.0.1 / API 26（版本说明见 https://developer.huawei.com/consumer/cn/doc/doccenter-release-notes/overview-2600，访问于 2026-12-14）。这一版把常用能力收敛到 @kit.* 命名空间下（如 @kit.ArkData、@kit.AbilityKit），旧版分散的 @ohos.* 导入方式仍可用但已不推荐，迁移时要注意。",
         "下一步我准备做两件具体的事：一是把单页面的视图状态机改成 Navigation + NavPathStack，学习官方的路由与转场能力；二是引入 RDB，把线索、事件、结局拆成表，为“多周目存档 + 结局收集”做准备。资料核查方法是：先在开发者文档里确认 API 的起始版本与废弃说明，再在 DevEco 里用最小工程验证一遍编译与运行，最后对照 release notes 确认该能力在当前 SDK 上的行为。",

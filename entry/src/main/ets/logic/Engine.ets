@@ -15,7 +15,10 @@ import {
   findClue,
   findEnding,
   findEvent,
-  findScene
+  findScene,
+  DEDUCTIONS,
+  DeductionDef,
+  findDeduction
 } from '../model/CaseData';
 
 /** 初始行动点：玩家一共只有 10 点行动力 */
@@ -289,4 +292,23 @@ export function deserializeSnapshot(raw: string): CaseSnapshot {
 export function clueTitle(clueId: string): string {
   const clue = findClue(clueId);
   return clue === undefined ? clueId : clue.title;
+}
+
+/** 验证一条推理命题：返回仍然缺失的线索 id，空数组表示条件已满足 */
+export function missingCluesFor(snap: CaseSnapshot, deductionId: string): string[] {
+  const deduction: DeductionDef | undefined = findDeduction(deductionId);
+  if (deduction === undefined) {
+    throw new CaseError('DEDUCTION_NOT_FOUND', '推理命题不存在：' + deductionId);
+  }
+  return deduction.reqClues.filter((clueId: string) => !snap.hasClue(clueId));
+}
+
+/** 推理命题是否已被证实 */
+export function isDeductionProven(snap: CaseSnapshot, deductionId: string): boolean {
+  return missingCluesFor(snap, deductionId).length === 0;
+}
+
+/** 已证实的推理命题数量，用于界面展示推理进度 */
+export function provenDeductionCount(snap: CaseSnapshot): number {
+  return DEDUCTIONS.filter((d: DeductionDef) => isDeductionProven(snap, d.id)).length;
 }

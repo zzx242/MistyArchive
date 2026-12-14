@@ -134,8 +134,49 @@ export const CLUES: ClueDef[] = [
     reqFlags: ['flag_note'],
     reqClues: [],
     key: false
+  },
+  {
+    id: 'cl_ticket',
+    title: '教师卡借用登记',
+    text: '宿管处的借用本显示：23:31 周老师借走了备用教师卡，归还时间是第二天早上 07:10。',
+    reqFlags: ['flag_labkey', 'flag_roster'],
+    reqClues: [],
+    key: true
   }
 ];
+
+/** 推理命题：玩家在“推理验证”页逐条验证，条件齐了才能支撑最终指认 */
+export interface DeductionDef {
+  id: string;
+  title: string;
+  detail: string;
+  reqClues: string[];
+}
+
+export const DEDUCTIONS: DeductionDef[] = [
+  {
+    id: 'd_tower',
+    title: '23:52 有人同时放行实验室与天台',
+    detail: '门禁记录里实验室与天台是同一分钟被放行的，说明持卡人当时就在设备旁。',
+    reqClues: ['cl_access']
+  },
+  {
+    id: 'd_two',
+    title: '天台当晚有两个人',
+    detail: '录音里出现了第二个人声，与“林晓独自上天台”的说法矛盾。',
+    reqClues: ['cl_record']
+  },
+  {
+    id: 'd_locker',
+    title: '锁门的人手里有教师卡',
+    detail: '教师卡借用登记 + 留言条时间线，把“锁门”与持卡人绑定在一起。',
+    reqClues: ['cl_ticket', 'cl_note']
+  }
+];
+
+export function findDeduction(id: string): DeductionDef | undefined {
+  return DEDUCTIONS.find((d: DeductionDef) => d.id === id);
+}
 
 export const EVENTS: EventDef[] = [
   {
