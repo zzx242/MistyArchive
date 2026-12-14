@@ -27,10 +27,14 @@ if ($LASTEXITCODE -ne 0) {
     throw 'BUILD FAILED'
 }
 $hap = Get-ChildItem 'entry\build\default\outputs\default' -Filter '*.hap' | Select-Object -First 1
+$logDir = Join-Path $root 'docs\logs'
+New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+$build | Out-File -FilePath (Join-Path $logDir 'build.log') -Encoding utf8
 Write-Host ("   BUILD SUCCESSFUL - {0} ({1:N2} MB)" -f $hap.Name, ($hap.Length / 1MB)) -ForegroundColor Green
 
 Write-Host '== 2/3 unit tests ==' -ForegroundColor Cyan
-$null = cmd /c "`"$hvigorw`" --mode module -p module=entry@default -p product=default test --no-daemon 2>&1"
+$test = cmd /c "`"$hvigorw`" --mode module -p module=entry@default -p product=default test --no-daemon 2>&1"
+$test | Out-File -FilePath (Join-Path $logDir 'test.log') -Encoding utf8
 $result = 'entry\.test\default\intermediates\test\coverage_data\test_result.txt'
 if (-not (Test-Path $result)) { throw 'test_result.txt not found - tests did not run' }
 $summary = (Get-Content $result -Encoding UTF8 | Select-Object -Last 1).Trim()

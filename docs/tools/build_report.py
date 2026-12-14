@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """按学院模板生成期末大作业个人报告。"""
 import os
+import sys
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -439,6 +440,60 @@ for ph, blocks in zip(placeholders, CONTENTS):
             anchor = body_paragraph(anchor, block)
     # 删除占位段落
     ph._p.getparent().remove(ph._p)
+
+# ---------- 附录 A：真实构建 / 测试 / 打包校验输出 ----------
+def tail_lines(path, n):
+    if not os.path.exists(path):
+        return []
+    import re
+    ansi = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+    with open(path, encoding="utf-8", errors="replace") as f:
+        lines = []
+        for raw in f:
+            text = ansi.sub("", raw.rstrip("\n"))
+            text = "".join(ch for ch in text if ch == "\t" or ord(ch) >= 32)
+            if text.strip():
+                lines.append(text)
+    return lines[-n:]
+
+
+def sub_heading(text):
+    p = doc.add_paragraph()
+    r = p.add_run(text)
+    set_run_font(r, BODY_FONT, 12, True)
+    p.paragraph_format.space_before = Pt(10)
+    p.paragraph_format.space_after = Pt(4)
+    return p
+
+
+doc.add_page_break()
+doc.add_heading("附录 A  构建、测试与打包校验原始输出", level=1)
+intro = doc.add_paragraph()
+set_run_font(intro.add_run("以下输出由 docs/tools/check_all.ps1 在生成报告时保存，可在 docs/logs 下复核。"),
+             BODY_FONT, 10.5)
+
+sub_heading("A.1  编译（hvigorw assembleHap --no-daemon）")
+build_log = tail_lines(os.path.join(ROOT, "docs", "logs", "build.log"), 12)
+if not build_log:
+    build_log = ["（尚未保存构建日志：执行 docs/tools/check_all.ps1 后重新生成报告即可写入）"]
+add_code_block(doc.paragraphs[-1], build_log)
+
+sub_heading("A.2  单元测试（hvigorw ... test --no-daemon）")
+result_file = os.path.join(ROOT, "entry", ".test", "default", "intermediates", "test",
+                           "coverage_data", "test_result.txt")
+test_lines = tail_lines(result_file, 30)
+if not test_lines:
+    test_lines = ["（尚未执行测试）"]
+add_code_block(doc.paragraphs[-1], test_lines)
+
+sub_heading("A.3  HAP 结构校验（docs/tools/verify_hap.py）")
+try:
+    import subprocess
+    hap_out = subprocess.check_output([sys.executable, os.path.join(ROOT, "docs", "tools", "verify_hap.py")],
+                                      cwd=ROOT).decode("utf-8", "replace").splitlines()
+except Exception as exc:
+    hap_out = ["（校验失败：%s）" % exc]
+add_code_block(doc.paragraphs[-1], [l for l in hap_out if l.strip()])
 
 for p in doc.paragraphs:
     if "`" in p.text:
