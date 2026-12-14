@@ -226,8 +226,8 @@ export const EVENTS: EventDef[] = [
     id: 'ev_zhou',
     sceneId: 'library',
     title: '巡夜的老周',
-    text: '管理员老周拎着钥匙串走过来，看见你时明显愣了一下。',
-    once: true,
+    text: '管理员老周拎着钥匙串走过来，看见你时明显愣了一下。他还没走远，可以再问一次，但每次都要花行动点。',
+    once: false,
     reqFlags: ['flag_roster'],
     reqClues: [],
     actions: [

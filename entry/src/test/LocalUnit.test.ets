@@ -241,5 +241,20 @@ export default function localUnitTest() {
       }
       expect(code).assertEqual('DEDUCTION_NOT_FOUND');
     });
+
+    // 15. 正常：老周可以连着问两次，两个分支的 flag 都能拿到（防止出现死分支）
+    it('normal_zhouRepeatable', 0, () => {
+      let s = applyAction(new CaseSnapshot(), 'ev_roster', 'read');
+      s = applyAction(s, 'ev_zhou', 'push');
+      let error = '';
+      try {
+        s = applyAction(s, 'ev_zhou', 'ask');
+      } catch (e) {
+        error = (e as CaseError).code;
+      }
+      expect(error).assertEqual('');
+      expect(s.hasFlag('flag_warned')).assertTrue();
+      expect(s.hasFlag('flag_labkey')).assertTrue();
+    });
   });
 }
