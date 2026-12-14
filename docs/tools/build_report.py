@@ -151,8 +151,8 @@ fill_table(t_info, [
     ["作品名称", "迷雾档案 · 校园线索推理"],
     ["指定主题", "主题一《迷雾档案》校园线索推理与多结局探索 App"],
     ["姓名（学号）", "周子轩（20230313132）"],
-    ["GitHub 账号", "待注册后填写（提交前补齐）"],
-    ["GitHub 仓库链接", "待注册后填写（提交前补齐）"],
+    ["GitHub 账号", os.environ.get("GITHUB_USER", "待注册后填写（提交前补齐）")],
+    ["GitHub 仓库链接", os.environ.get("GITHUB_REPO_URL", "待注册后填写（提交前补齐）")],
     ["小组成员", "无（独立完成）"],
     ["开发环境", "DevEco Studio 26.0.1 Release（build 261.23567.138.36.2601450）；HarmonyOS SDK API 26（26.0.1）；hvigor 6.26.22；ohpm 26.0.1.220；Git 2.56.1"],
 ], widths=[4.0, 11.5])
