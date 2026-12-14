@@ -216,7 +216,7 @@ def git_commits(limit=20):
     rows = [["Commit 短哈希", "提交说明", "涉及文件/功能"]]
     rows.extend(code_rows[-limit:])
     if docs_count > 0:
-        rows.append(["—", "docs: 文档、图表与报告（共 %d 次提交）" % docs_count, "docs/、README.md"])
+        rows.append(["—", "docs: 文档、图表与报告（多次提交）", "docs/、README.md"])
     return rows
 
 
