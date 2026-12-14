@@ -186,19 +186,42 @@ fill_table(t_api, [
     ["CaseStore.act / restore / reset", "eventId、actionId / 无 / 无", "Promise<boolean>", "存储失败只记录提示，不阻断界面；存档损坏回退新案件"],
 ], widths=[4.6, 4.4, 3.6, 5.2])
 
+def git_commits(limit=20):
+    import subprocess
+    import shutil
+    git = os.environ.get("GIT_EXE") or shutil.which("git") or r"D:\HarmonyOS\Git\cmd\git.exe"
+    out = subprocess.check_output([git, "-c", "core.quotepath=false", "log",
+                                   "--pretty=%h|%s", "--name-only"],
+                                  cwd=ROOT).decode("utf-8", "replace")
+    commits = []
+    cur = None
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        if "|" in line:
+            parts = line.split("|", 1)
+            cur = [parts[0], parts[1], []]
+            commits.append(cur)
+        elif cur is not None:
+            cur[2].append(line.strip())
+    commits.reverse()
+    code_rows = []
+    docs_count = 0
+    for h, msg, files in commits:
+        if msg.startswith("docs:"):
+            docs_count += 1
+            continue
+        shown = "、".join(os.path.basename(f) for f in files[:2]) if files else "-"
+        code_rows.append([h, msg, shown])
+    rows = [["Commit 短哈希", "提交说明", "涉及文件/功能"]]
+    rows.extend(code_rows[-limit:])
+    if docs_count > 0:
+        rows.append(["—", "docs: 文档、图表与报告（共 %d 次提交）" % docs_count, "docs/、README.md"])
+    return rows
+
+
 t_git = doc.tables[8]
-fill_table(t_git, [
-    ["Commit 短哈希", "提交说明", "涉及文件/功能"],
-    ["3031240", "chore: 初始化 HarmonyOS 工程骨架（DevEco Studio 26.0.1 / API 26）", "build-profile.json5、hvigor、AppScope、module.json5"],
-    ["db86633", "feat(core): 案件数据模型与纯函数规则引擎", "model/CaseData.ets、logic/Engine.ets"],
-    ["1db3c47", "feat(persist): Preferences 持久化与状态仓库", "service/Storage.ets、store/CaseStore.ets"],
-    ["c69f123", "feat(ui): 主界面视图状态机与六个视图", "pages/Index.ets、entryability/EntryAbility.ets"],
-    ["5d4f460", "test: 12 条本地单元测试（正常/边界/异常/Mock 存储）", "entry/src/test/LocalUnit.test.ets"],
-    ["e971599", "docs: README 与环境、运行、测试说明", "README.md、.gitignore"],
-    ["5a5335a", "docs: 软件需求说明书、系统架构图与个人报告", "docs/软件需求说明书.md、docs/figures"],
-    ["28040d5", "docs: 补充报告与交付物说明", "README.md、docs"],
-    ["39cbb0d", "docs: 报告排版修正（题注、代码块、左对齐）", "docs/报告.docx"],
-], widths=[3.0, 7.6, 6.4])
+fill_table(t_git, git_commits(), widths=[3.0, 7.6, 6.4])
 
 t_test = doc.tables[9]
 fill_table(t_test, [
@@ -370,7 +393,7 @@ CODE_LINES = [
 SKIP_STARTS = ("数据分为", "个人贡献以")
 CONTENTS = [b for b in CONTENTS_ALL if not b[0].startswith(SKIP_STARTS)]
 DATA_DESIGN = [b for b in CONTENTS_ALL if b[0].startswith("数据分为")][0]
-GIT_NOTE = "本仓库共 9 次提交，见表 4.1，按「骨架 → 规则 → 持久化 → 界面 → 测试 → 文档」的顺序推进，每次提交都可单独回滚。"
+GIT_NOTE = "提交记录见表 4.1（由 git log 自动生成），按「骨架 → 规则 → 持久化 → 界面 → 测试 → 文档」的顺序推进，每次提交都可单独回滚。"
 
 # 数据设计没有占位段落：插到表 3.1 之后
 last_el = doc.tables[6]._tbl
