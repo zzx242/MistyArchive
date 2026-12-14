@@ -50,8 +50,6 @@ def architecture():
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
 
-    d.text((60, 40), "图 2.1  迷雾档案系统架构", font=f(38, True), fill=INK)
-    d.text((60, 96), "ArkTS + ArkUI · Stage 模型 · 单向数据流", font=f(22), fill=MUTED)
 
     # 表现层
     rounded(d, (60, 160, W - 60, 330), fill=(250, 246, 238), outline=(214, 178, 110))
@@ -124,8 +122,6 @@ def flow():
     W, H = 1500, 1290
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    d.text((60, 40), "图 3.1  一次调查行动的业务流程", font=f(38, True), fill=INK)
-    d.text((60, 96), "绿框为正常路径，红框为异常分支，均返回可读提示", font=f(22), fill=MUTED)
 
     cx = 620
     boxes = []
