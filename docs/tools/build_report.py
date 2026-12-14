@@ -122,6 +122,20 @@ def fill_table(table, rows, widths=None):
                     row.cells[i].width = Cm(w)
 
 
+GITHUB_CFG = os.path.join(ROOT, "docs", "github.json")
+_gh_user = os.environ.get("GITHUB_USER", "")
+_gh_url = os.environ.get("GITHUB_REPO_URL", "")
+if (not _gh_user or not _gh_url) and os.path.exists(GITHUB_CFG):
+    import json as _json
+    try:
+        _cfg = _json.load(open(GITHUB_CFG, encoding="utf-8"))
+        _gh_user = _gh_user or _cfg.get("user", "")
+        _gh_url = _gh_url or _cfg.get("repo_url", "")
+    except Exception:
+        pass
+GITHUB_USER_VALUE = _gh_user or "待注册后填写（提交前补齐）"
+GITHUB_URL_VALUE = _gh_url or "待注册后填写（提交前补齐）"
+
 doc = Document(TEMPLATE)
 
 # ---------- 封面 ----------
@@ -153,8 +167,8 @@ fill_table(t_info, [
     ["作品名称", "迷雾档案 · 校园线索推理"],
     ["指定主题", "主题一《迷雾档案》校园线索推理与多结局探索 App"],
     ["姓名（学号）", "周子轩（20230313132）"],
-    ["GitHub 账号", os.environ.get("GITHUB_USER", "待注册后填写（提交前补齐）")],
-    ["GitHub 仓库链接", os.environ.get("GITHUB_REPO_URL", "待注册后填写（提交前补齐）")],
+    ["GitHub 账号", GITHUB_USER_VALUE],
+    ["GitHub 仓库链接", GITHUB_URL_VALUE],
     ["小组成员", "无（独立完成）"],
     ["开发环境", "DevEco Studio 26.0.1 Release（build 261.23567.138.36.2601450）；HarmonyOS SDK API 26（26.0.1）；hvigor 6.26.22；ohpm 26.0.1.220；Git 2.56.1；compatible/targetSdkVersion 5.0.0(12)（模拟器为 HarmonyOS 5.0.1 / API 17）"],
 ], widths=[4.0, 11.5])

@@ -30,6 +30,11 @@ def main():
     with open(readme, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
+    import json
+    cfg_path = os.path.join(ROOT, "docs", "github.json")
+    with open(cfg_path, "w", encoding="utf-8") as f:
+        json.dump({"user": user, "repo": repo, "repo_url": url}, f, ensure_ascii=False, indent=2)
+
     env = dict(os.environ)
     env["GITHUB_USER"] = user
     env["GITHUB_REPO_URL"] = url

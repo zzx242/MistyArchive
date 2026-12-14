@@ -74,7 +74,7 @@ hvigorw --mode module -p module=entry@default -p product=default test --no-daemo
 
 - 姓名 / 学号：周子轩 / 20230313132
 - 班级：23 物联 1 班
-- GitHub：待填写
+- GitHub：https://github.com/zzx242/MistyArchive
 
 ## 7. 文档与交付物
 
