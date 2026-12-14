@@ -208,7 +208,7 @@ def git_commits(limit=20):
     code_rows = []
     docs_count = 0
     for h, msg, files in commits:
-        if msg.startswith("docs:"):
+        if msg.startswith("docs:") or (msg.startswith("chore:") and "骨架" not in msg):
             docs_count += 1
             continue
         shown = "、".join(os.path.basename(f) for f in files[:2]) if files else "-"
@@ -216,7 +216,7 @@ def git_commits(limit=20):
     rows = [["Commit 短哈希", "提交说明", "涉及文件/功能"]]
     rows.extend(code_rows[-limit:])
     if docs_count > 0:
-        rows.append(["—", "docs: 文档、图表与报告（多次提交）", "docs/、README.md"])
+        rows.append(["—", "docs/chore: 文档、图表与工程脚本（多次提交）", "docs/、README.md"])
     return rows
 
 
