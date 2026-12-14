@@ -72,3 +72,13 @@ hvigorw --mode module -p module=entry@default -p product=default test --no-daemo
 - 姓名 / 学号：周子轩 / 20230313132
 - 班级：23 物联 1 班
 - GitHub：待填写
+
+## 7. 文档与交付物
+
+| 文件 | 说明 |
+| --- | --- |
+| `docs/软件需求说明书.md` | 需求、业务规则与验收标准 |
+| `docs/figures/arch.png` | 系统架构图（报告图 2.1） |
+| `docs/figures/flow.png` | 业务流程图（报告图 3.1） |
+| `docs/鸿蒙高级应用开发工程师认证-20230313132-周子轩-期末大作业报告.docx` | 个人报告（按学院模板填写） |
+| `test-run.log` | 单元测试执行日志（可选，已被 .gitignore 忽略） |
